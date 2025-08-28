@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nodejs-demo-config
+  namespace: demo
+data:
+  MESSAGE: "Hello from K8s (ConfigMap)!"

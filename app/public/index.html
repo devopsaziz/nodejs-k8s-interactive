@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Node.js on Kubernetes — Interactive</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    button { padding: 8px 12px; border-radius: 8px; border: 1px solid #e5e7eb; cursor: pointer; }
+    pre { background: #0b1020; color: #e5e7eb; padding: 12px; border-radius: 8px; overflow:auto; }
+    .row { display:flex; gap:12px; flex-wrap: wrap; }
+    .pill { display:inline-block; padding:4px 8px; background:#eef2ff; border-radius:999px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <h1>Node.js on Kubernetes <span class="pill">Interactive</span></h1>
+  <p>Click buttons to generate API calls, logs, and metrics. Open <code>/metrics</code> in another tab.</p>
+
+  <div class="card">
+    <div class="row">
+      <button onclick="apiTime()">GET /api/time</button>
+      <button onclick="apiEcho()">POST /api/echo</button>
+      <button onclick="apiClick()">POST /api/click</button>
+      <button onclick="cpuBurn()">GET /api/cpu-burn?ms=1500</button>
+      <a href="/metrics" target="_blank"><button>Open /metrics</button></a>
+      <a href="/healthz" target="_blank"><button>Open /healthz</button></a>
+    </div>
+    <p>Live: <span id="sse"></span></p>
+  </div>
+
+  <div class="card">
+    <h3>Response</h3>
+    <pre id="out">{}</pre>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const log = (obj) => { $('out').textContent = JSON.stringify(obj, null, 2); };
+
+  async function apiTime() { const r = await fetch('/api/time'); log(await r.json()); }
+  async function apiEcho() { const r = await fetch('/api/echo', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ hello:'k8s' })}); log(await r.json()); }
+  async function apiClick() { const r = await fetch('/api/click', { method:'POST' }); log(await r.json()); }
+  async function cpuBurn() { const r = await fetch('/api/cpu-burn?ms=1500'); log(await r.json()); }
+
+  const ev = new EventSource('/events');
+  ev.onmessage = (e) => { try { const d = JSON.parse(e.data); $('sse').textContent = `${d.now} | clicks: ${d.clickCount}` } catch(_){} };
+</script>
+</body>
+</html>
